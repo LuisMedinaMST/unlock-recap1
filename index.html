@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock Your Speaking Potential - Practice Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f3ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flip.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Header -->
+    <header class="bg-slate-800/80 backdrop-blur border-b border-slate-700/60 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-microphone-lines text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-indigo-100 to-indigo-300 bg-clip-text text-transparent">
+                        Unlock Your Speaking Potential
+                    </h1>
+                    <p class="text-xs text-indigo-400 font-medium">Interactive Vocabulary & Pronunciation Hub</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <!-- Streak / Stats -->
+                <div class="hidden sm:flex items-center space-x-2 bg-slate-900/60 px-3 py-1.5 rounded-full border border-slate-700 text-xs font-semibold">
+                    <span class="text-amber-400"><i class="fa-solid fa-trophy"></i></span>
+                    <span id="score-counter" class="text-slate-200">XP: 0</span>
+                </div>
+
+                <!-- Global Audio Rate Control -->
+                <div class="flex items-center bg-slate-900/60 p-1 rounded-lg border border-slate-700 text-xs">
+                    <button id="speed-normal" onclick="setGlobalAudioSpeed(1.0)" class="px-2 py-1 rounded bg-indigo-600 text-white font-semibold transition">1.0x</button>
+                    <button id="speed-slow" onclick="setGlobalAudioSpeed(0.75)" class="px-2 py-1 rounded text-slate-400 hover:text-white transition">0.75x Shadowing</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- Navigation Tabs & Lesson Filter -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-800/40 p-3 rounded-2xl border border-slate-800">
+            <!-- Mode Selector -->
+            <div class="flex flex-wrap gap-2" id="mode-tabs">
+                <button onclick="switchMode('flashcards')" id="tab-flashcards" class="nav-tab active-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
+                    <i class="fa-solid fa-clone"></i> Flashcards & Audio
+                </button>
+                <button onclick="switchMode('household')" id="tab-household" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <i class="fa-solid fa-house-crack"></i> House Vocabulary
+                </button>
+                <button onclick="switchMode('phonetics')" id="tab-phonetics" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <i class="fa-solid fa-wave-square"></i> Sound Patterns
+                </button>
+                <button onclick="switchMode('quiz')" id="tab-quiz" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <i class="fa-solid fa-circle-question"></i> Gap-Fill Quiz
+                </button>
+                <button onclick="switchMode('shadowing')" id="tab-shadowing" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <i class="fa-solid fa-comments"></i> Shadowing Studio
+                </button>
+            </div>
+
+            <!-- Lesson Filter -->
+            <div class="flex items-center gap-2 text-xs font-medium">
+                <span class="text-slate-400">Filter:</span>
+                <select id="lesson-filter" onchange="applyLessonFilter()" class="bg-slate-900 border border-slate-700 text-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+                    <option value="all">All Lessons (1 - 3)</option>
+                    <option value="1">Lesson 1 (-ture, igz-)</option>
+                    <option value="2">Lesson 2 (/ʒən/)</option>
+                    <option value="3">Lesson 3 (Syllable Drops)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Dynamic Content Sections -->
+
+        <!-- SECTION 1: FLASHCARDS -->
+        <section id="section-flashcards" class="space-y-6">
+            <div class="bg-gradient-to-r from-indigo-900/40 via-purple-900/30 to-slate-800/40 border border-indigo-500/20 rounded-2xl p-6 text-center relative overflow-hidden">
+                <h2 class="text-xl font-bold text-white mb-2">Target Sound & Vocabulary Flashcards</h2>
+                <p class="text-slate-300 text-sm max-w-2xl mx-auto">
+                    Listen to native pronunciation, observe the stress pattern, repeat out loud, and test your memory!
+                </p>
+            </div>
+
+            <!-- Flashcard Container -->
+            <div class="max-w-xl mx-auto w-full">
+                <div id="flashcard-element" class="card-flip cursor-pointer h-80 rounded-3xl" onclick="toggleCardFlip()">
+                    <div class="card-inner relative w-full h-full text-center">
+                        <!-- Front -->
+                        <div class="card-front absolute inset-0 bg-slate-800 border border-slate-700/80 rounded-3xl p-8 flex flex-col justify-between items-center shadow-xl">
+                            <div class="w-full flex justify-between items-center text-xs text-indigo-400 font-semibold tracking-wider uppercase">
+                                <span id="fc-category" class="bg-indigo-950/80 border border-indigo-800/60 px-3 py-1 rounded-full">Sound Pattern</span>
+                                <span id="fc-lesson" class="text-slate-400">Lesson 1</span>
+                            </div>
+
+                            <div class="my-auto space-y-3">
+                                <h3 id="fc-word" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">Nature</h3>
+                                <div id="fc-phonetic" class="text-lg text-indigo-300 font-mono font-medium">/ˈneɪ.tʃər/</div>
+                                <div id="fc-tip" class="text-xs text-amber-300 bg-amber-950/40 border border-amber-800/40 px-3 py-1 rounded-lg inline-block">
+                                    Tip: Ending in "-ture" sounds like /tʃər/
+                                </div>
+                            </div>
+
+                            <div class="text-slate-400 text-xs flex items-center gap-1">
+                                <i class="fa-solid fa-rotate text-indigo-400"></i> Click card to see example sentence
+                            </div>
+                        </div>
+
+                        <!-- Back -->
+                        <div class="card-back absolute inset-0 bg-gradient-to-br from-slate-800 to-indigo-950 border border-indigo-500/40 rounded-3xl p-8 flex flex-col justify-between items-center shadow-xl">
+                            <div class="text-xs text-indigo-300 font-semibold uppercase tracking-wider">Example Context</div>
+                            
+                            <div class="my-auto space-y-4">
+                                <p id="fc-sentence" class="text-xl sm:text-2xl font-medium text-slate-100 italic leading-relaxed">
+                                    "Spending time in nature helps reduce stress."
+                                </p>
+                            </div>
+
+                            <div class="text-indigo-300 text-xs">
+                                Click card to flip back
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flashcard Controls -->
+                <div class="flex items-center justify-between mt-6">
+                    <button onclick="prevFlashcard()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-arrow-left"></i> Previous
+                    </button>
+
+                    <div class="flex items-center gap-3">
+                        <button onclick="speakCurrentWord()" class="bg-indigo-600 hover:bg-indigo-500 text-white p-3.5 rounded-full shadow-lg shadow-indigo-600/30 transition transform active:scale-95" title="Listen to Word">
+                            <i class="fa-solid fa-volume-high text-lg"></i>
+                        </button>
+                        <button onclick="speakCurrentSentence()" class="bg-violet-600 hover:bg-violet-500 text-white p-3.5 rounded-full shadow-lg shadow-violet-600/30 transition transform active:scale-95" title="Listen to Full Sentence">
+                            <i class="fa-solid fa-quote-right text-lg"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="nextFlashcard()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+                        Next <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mt-6 flex items-center gap-3">
+                    <div class="flex-1 bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div id="fc-progress-bar" class="bg-indigo-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <span id="fc-counter" class="text-xs font-semibold text-slate-400">1 / 18</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 2: HOUSEHOLD VOCABULARY MATCHING -->
+        <section id="section-household" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-amber-900/30 via-slate-800/40 to-slate-800/40 border border-amber-500/20 rounded-2xl p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white mb-1">Household Defect & Description Matcher</h2>
+                        <p class="text-slate-300 text-sm">
+                            Match the object condition with its corresponding issue sentence from Lessons 1–3.
+                        </p>
+                    </div>
+                    <button onclick="resetHouseholdGame()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs px-3 py-2 rounded-lg font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Reset Matcher
+                    </button>
+                </div>
+            </div>
+
+            <!-- Household Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="household-grid">
+                <!-- Javascript populates interactive defect items -->
+            </div>
+        </section>
+
+
+        <!-- SECTION 3: SOUND PATTERN CLASSIFIER -->
+        <section id="section-phonetics" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-emerald-900/30 via-slate-800/40 to-slate-800/40 border border-emerald-500/20 rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-1">Phonetic Pattern Sorting Challenge</h2>
+                <p class="text-slate-300 text-sm">
+                    Categorize each word into its correct pronunciation pattern category.
+                </p>
+            </div>
+
+            <!-- Categorization Game Interface -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Target Words Pool -->
+                <div class="lg:col-span-1 bg-slate-800/60 border border-slate-700 p-5 rounded-2xl flex flex-col">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4 flex items-center justify-between">
+                        <span>Words to Classify</span>
+                        <span id="phonetic-remaining" class="text-xs bg-indigo-900/80 text-indigo-300 px-2 py-0.5 rounded-full">12 left</span>
+                    </h3>
+                    
+                    <div id="phonetic-word-pool" class="flex flex-wrap gap-2 min-h-[160px] p-3 bg-slate-900/60 rounded-xl border border-slate-800">
+                        <!-- Words generated dynamically -->
+                    </div>
+
+                    <p class="text-xs text-slate-400 mt-4 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-indigo-400"></i> Click a word above, then click the correct category box on the right.
+                    </p>
+                </div>
+
+                <!-- Pattern Categories Dropzones -->
+                <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Category 1: -ture -->
+                    <div onclick="dropPhoneticWord('-ture')" class="bg-slate-800/40 border-2 border-dashed border-indigo-500/40 rounded-2xl p-4 hover:border-indigo-400 transition cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-indigo-300 text-base">-ture (/tʃər/)</h4>
+                                <span class="text-xs text-slate-400">Lesson 1</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-3">e.g., Nature, Future, Feature</p>
+                            <div id="cat-ture-list" class="flex flex-wrap gap-2 min-h-[60px]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Category 2: igz- -->
+                    <div onclick="dropPhoneticWord('igz-')" class="bg-slate-800/40 border-2 border-dashed border-purple-500/40 rounded-2xl p-4 hover:border-purple-400 transition cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-purple-300 text-base">igz- Initial Sound</h4>
+                                <span class="text-xs text-slate-400">Lesson 1</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-3">e.g., Exist, Examine, Executive</p>
+                            <div id="cat-igz-list" class="flex flex-wrap gap-2 min-h-[60px]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Category 3: /ʒən/ -->
+                    <div onclick="dropPhoneticWord('/ʒən/')" class="bg-slate-800/40 border-2 border-dashed border-amber-500/40 rounded-2xl p-4 hover:border-amber-400 transition cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-amber-300 text-base">/ʒən/ Sound</h4>
+                                <span class="text-xs text-slate-400">Lesson 2</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-3">e.g., Decision, Precision, Vision</p>
+                            <div id="cat-zhun-list" class="flex flex-wrap gap-2 min-h-[60px]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Category 4: Syllable Drop -->
+                    <div onclick="dropPhoneticWord('syllable-drop')" class="bg-slate-800/40 border-2 border-dashed border-emerald-500/40 rounded-2xl p-4 hover:border-emerald-400 transition cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-emerald-300 text-base">Syllable Drops</h4>
+                                <span class="text-xs text-slate-400">Lesson 3</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-3">e.g., Choc(o)late, Rest(au)rant</p>
+                            <div id="cat-syllable-list" class="flex flex-wrap gap-2 min-h-[60px]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 4: GAP-FILL QUIZ -->
+        <section id="section-quiz" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-blue-900/30 via-slate-800/40 to-slate-800/40 border border-blue-500/20 rounded-2xl p-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-bold text-white mb-1">Context Sentence Fill-in-the-Blank</h2>
+                    <p class="text-slate-300 text-sm">
+                        Test your understanding by completing target sentences from the course slides.
+                    </p>
+                </div>
+                <div class="text-right">
+                    <span id="quiz-score" class="text-2xl font-black text-indigo-400">0 / 0</span>
+                    <p class="text-xs text-slate-400">Score</p>
+                </div>
+            </div>
+
+            <!-- Quiz Questions Container -->
+            <div class="max-w-3xl mx-auto space-y-4" id="quiz-container">
+                <!-- Dynamically injected quizzes -->
+            </div>
+        </section>
+
+
+        <!-- SECTION 5: SHADOWING & RECAP STUDIO -->
+        <section id="section-shadowing" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-violet-900/40 via-purple-900/30 to-slate-800/40 border border-violet-500/30 rounded-2xl p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white mb-1">Shadowing & Roleplay Studio</h2>
+                        <p class="text-slate-300 text-sm">
+                            Listen to native audio rhythm, repeat line by line, and practice the Alex & Sam dialogue and recap texts!
+                        </p>
+                    </div>
+
+                    <!-- Shadowing Selector -->
+                    <div class="flex items-center gap-2">
+                        <select id="shadow-select" onchange="loadShadowingContent()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
+                            <option value="dialogue">Dialogue: Alex & Sam (Lesson 3)</option>
+                            <option value="recap1">Recap: Culture of Growth (Lesson 2)</option>
+                            <option value="recap2">Recap: Exhibitor Pitch (Lesson 2)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shadowing Teleprompter Box -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 space-y-6 max-w-4xl mx-auto shadow-2xl">
+                
+                <div id="shadow-display" class="space-y-4 min-h-[250px] flex flex-col justify-center">
+                    <!-- Dynamic Dialogue / Paragraph content -->
+                </div>
+
+                <!-- Global Controls for Shadowing -->
+                <div class="border-t border-slate-700/80 pt-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button id="btn-shadow-playall" onclick="playFullShadowingText()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/30 transition">
+                            <i class="fa-solid fa-circle-play text-lg"></i> Listen All
+                        </button>
+                        <button onclick="stopSpeechSynthesis()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-circle-stop"></i> Stop Audio
+                        </button>
+                    </div>
+
+                    <div class="text-xs text-slate-400 bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-700">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>
+                        Pro Tip: Use <strong>0.75x Shadowing</strong> speed in header to align your pace!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-slate-500 text-xs py-6 mt-12 text-center">
+        <p>Unlock Your Speaking Potential &bull; Designed for Student Mastery & Confidence</p>
+    </footer>
+
+    <!-- App Data & Logic Script -->
+    <script>
+        // ==========================================
+        // DATA STRUCTURE FROM LESSON SLIDES
+        // ==========================================
+
+        const FLASHCARDS = [
+            // Lesson 1 -ture
+            { id: 1, lesson: 1, word: "Nature", phonetic: "/ˈneɪ.tʃər/", category: "-ture sound", tip: "Ending '-ture' is pronounced like /tʃər/ (ch-er).", sentence: "Spending time in nature helps reduce stress.", wordType: "-ture" },
+            { id: 2, lesson: 1, word: "Adventure", phonetic: "/ədˈven.tʃər/", category: "-ture sound", tip: "Focus stress on second syllable: ad-VEN-ture.", sentence: "Starting a new project is always an exciting adventure.", wordType: "-ture" },
+            { id: 3, lesson: 1, word: "Culture", phonetic: "/ˈkʌl.tʃər/", category: "-ture sound", tip: "Clear initial /k/ and smooth /tʃər/ ending.", sentence: "They want to create a positive feedback culture.", wordType: "-ture" },
+            { id: 4, lesson: 1, word: "Feature", phonetic: "/ˈfiː.tʃər/", category: "-ture sound", tip: "Long /iː/ sound followed by /tʃər/.", sentence: "Clear communication is a key feature of good leadership.", wordType: "-ture" },
+            { id: 5, lesson: 1, word: "Future", phonetic: "/ˈfjuː.tʃər/", category: "-ture sound", tip: "Initial 'fyoo' sound + /tʃər/.", sentence: "Consistent practice will improve your future performance.", wordType: "-ture" },
+            { id: 6, lesson: 1, word: "Structure", phonetic: "/ˈstrʌk.tʃər/", category: "-ture sound", tip: "Consonant cluster 'str' + /tʃər/.", sentence: "Use simple sentences to build a clear structure.", wordType: "-ture" },
+
+            // Lesson 1 igz-
+            { id: 7, lesson: 1, word: "Exist", phonetic: "/ɪɡˈzɪst/", category: "igz- sound", tip: "Initial 'ex-' sounds like /ɪɡz/ before vowels.", sentence: "Many different opinions exist on this topic.", wordType: "igz-" },
+            { id: 8, lesson: 1, word: "Example", phonetic: "/ɪɡˈzɑːm.pəl/", category: "igz- sound", tip: "Say 'ig-ZAM-pul' smoothly without stopping.", sentence: "Let me give you a clear example.", wordType: "igz-" },
+            { id: 9, lesson: 1, word: "Exaggerate", phonetic: "/ɪɡˈzædʒ.ə.reɪt/", category: "igz- sound", tip: "Don't overemphasize the 'x'; use soft /ɪɡz/.", sentence: "Try not to exaggerate when describing the problem.", wordType: "igz-" },
+            { id: 10, lesson: 1, word: "Examine", phonetic: "/ɪɡˈzæm.ɪn/", category: "igz- sound", tip: "Ends with /ɪn/ sound, not 'ine'.", sentence: "We will examine each phrase carefully.", wordType: "igz-" },
+            { id: 11, lesson: 1, word: "Executive", phonetic: "/ɪɡˈzek.jə.tɪv/", category: "igz- sound", tip: "Stress on second syllable: ig-ZEK-yuh-tiv.", sentence: "She gave an executive summary of the project.", wordType: "igz-" },
+            { id: 12, lesson: 1, word: "Exhibitor", phonetic: "/ɪɡˈzɪb.ɪ.tər/", category: "igz- sound", tip: "Silent 'h'! Pronounce as ig-ZIB-i-ter.", sentence: "Each exhibitor will present their product in five minutes.", wordType: "igz-" },
+
+            // Lesson 2 /ʒən/
+            { id: 13, lesson: 2, word: "Decision", phonetic: "/dɪˈsɪʒ.ən/", category: "/ʒən/ sound", tip: "Soft /ʒ/ sound like 'zh' in 'vision'.", sentence: "Making a clear decision will save us time.", wordType: "/ʒən/" },
+            { id: 14, lesson: 2, word: "Precision", phonetic: "/prɪˈsɪʒ.ən/", category: "/ʒən/ sound", tip: "Keep precision smooth: pre-SI-zhun.", sentence: "Fluency is about flow, but precision builds confidence.", wordType: "/ʒən/" },
+            { id: 15, lesson: 2, word: "Division", phonetic: "/dɪˈvɪʒ.ən/", category: "/ʒən/ sound", tip: "Soft /v/ into soft /ʒən/.", sentence: "There is a clear division between the two topics.", wordType: "/ʒən/" },
+            { id: 16, lesson: 2, word: "Invasion", phonetic: "/ɪnˈveɪ.ʒən/", category: "/ʒən/ sound", tip: "Long 'a' sound followed by /ʒən/.", sentence: "We want to prevent an invasion of bad habits in our speech.", wordType: "/ʒən/" },
+            { id: 17, lesson: 2, word: "Vision", phonetic: "/ˈvɪʒ.ən/", category: "/ʒən/ sound", tip: "VI-zhun with short 'i'.", sentence: "Our clear vision will guide every step of this project.", wordType: "/ʒən/" },
+            { id: 18, lesson: 2, word: "Version", phonetic: "/ˈvɜː.ʒən/", category: "/ʒən/ sound", tip: "VER-zhun sound ending.", sentence: "We are testing the new version to make it much better.", wordType: "/ʒən/" },
+
+            // Lesson 3 Syllable Drops
+            { id: 19, lesson: 3, word: "Evening", phonetic: "/ˈiːv.nɪŋ/", category: "Syllable Drop", tip: "Drop the middle 'e': EVE-ning (2 syllables).", sentence: "We have an executive meeting scheduled for this evening.", wordType: "syllable-drop" },
+            { id: 20, lesson: 3, word: "Chocolate", phonetic: "/ˈtʃɒk.lət/", category: "Syllable Drop", tip: "Drop the middle 'o': CHOC-late (2 syllables).", sentence: "I love eating dark chocolate while watching a movie.", wordType: "syllable-drop" },
+            { id: 21, lesson: 3, word: "Camera", phonetic: "/ˈkæm.rə/", category: "Syllable Drop", tip: "Drop the middle 'e': CAM-ra (2 syllables).", sentence: "She always brings her camera when she travels.", wordType: "syllable-drop" },
+            { id: 22, lesson: 3, word: "Different", phonetic: "/ˈdɪf.rənt/", category: "Syllable Drop", tip: "Drop middle 'e': DIFF-rent (2 syllables).", sentence: "We need to evaluate three different proposals today.", wordType: "syllable-drop" },
+            { id: 23, lesson: 3, word: "History", phonetic: "/ˈhɪs.trɪ/", category: "Syllable Drop", tip: "Drop the 'o': HIST-ry (2 syllables).", sentence: "He is very interested in ancient history.", wordType: "syllable-drop" },
+            { id: 24, lesson: 3, word: "Restaurant", phonetic: "/ˈres.trɒnt/", category: "Syllable Drop", tip: "Drop middle 'au': REST-rant (2 syllables).", sentence: "We made a reservation at a nice restaurant.", wordType: "syllable-drop" },
+            { id: 25, lesson: 3, word: "Vegetable", phonetic: "/ˈvedʒ.tə.bəl/", category: "Syllable Drop", tip: "Drop the 'e': VEG-ta-ble (3 syllables).", sentence: "Carrots are my favorite vegetable to add to soup.", wordType: "syllable-drop" },
+            { id: 26, lesson: 3, word: "Literature", phonetic: "/ˈlɪt.rə.tʃər/", category: "Syllable Drop", tip: "Drop middle 'er': LIT-ra-ture (3 syllables).", sentence: "She has a great passion for classic Latin American literature.", wordType: "syllable-drop" },
+            { id: 27, lesson: 3, word: "Interesting", phonetic: "/ˈɪn.tre.stɪŋ/", category: "Syllable Drop", tip: "Drop first 'e': IN-tres-ting (3 syllables).", sentence: "That documentary raised a lot of interesting points about nature.", wordType: "syllable-drop" },
+            { id: 28, lesson: 3, word: "Comfortable", phonetic: "/ˈkʌm.ftə.bəl/", category: "Syllable Drop", tip: "Drop 'or': COMF-ter-ble (3 syllables).", sentence: "I feel very comfortable with our team's new structure.", wordType: "syllable-drop" },
+            { id: 29, lesson: 3, word: "Temperature", phonetic: "/ˈtem.prə.tʃər/", category: "Syllable Drop", tip: "Drop middle 'er': TEMP-ra-ture (3 syllables).", sentence: "The temperature dropped significantly during the night.", wordType: "syllable-drop" }
+        ];
+
+        const HOUSEHOLD_VOCAB = [
+            { id: 1, object: "The rug", defect: "is curling at the edges", fullSentence: "The rug is curling at the edges.", icon: "fa-rug", hint: "Edges bending upward" },
+            { id: 2, object: "The picture frame", defect: "is tilted", fullSentence: "The picture frame is tilted.", icon: "fa-image", hint: "Not straight on the wall" },
+            { id: 3, object: "The armchair", defect: "is stained", fullSentence: "The armchair is stained.", icon: "fa-chair", hint: "Has a dirty spot or mark" },
+            { id: 4, object: "The sink", defect: "is clogged", fullSentence: "The sink is clogged.", icon: "fa-sink", hint: "Water cannot drain" },
+            { id: 5, object: "The mirror", defect: "is fogged", fullSentence: "The mirror is fogged.", icon: "fa-spray-can-sparkles", hint: "Covered in steam or mist" },
+            { id: 6, object: "The window", defect: "is cracked", fullSentence: "The window is cracked.", icon: "fa-border-all", hint: "Has a break line in glass" },
+            { id: 7, object: "The wall", defect: "is chipped", fullSentence: "The wall is chipped.", icon: "fa-square-parking", hint: "Small piece of paint or plaster broken off" },
+            { id: 8, object: "The floor", defect: "is scratched", fullSentence: "The floor is scratched.", icon: "fa-grip-lines", hint: "Marks left by furniture or shoes" }
+        ];
+
+        const SHADOWING_DATA = {
+            dialogue: [
+                { speaker: "Alex", text: "Good evening, Sam! Do you have a minute? We need to examine the new version of our presentation before tomorrow's executive committee meeting." },
+                { speaker: "Sam", text: "Hi Alex! Yes, absolutely. We are operating under a tight schedule and a looming deadline, but I feel very comfortable with our team's new structure." },
+                { speaker: "Alex", text: "Glad to hear it! Our main vision for this business strategy is solid, but we must highlight every key feature clearly without creating conflicting priorities." },
+                { speaker: "Sam", text: "Agreed. I also noticed an interesting opportunity in the market report. We can present two different proposals so the committee can make a clear decision for our future." }
+            ],
+            recap1: [
+                { speaker: "Narrator", text: "To build a strong culture of growth, every executive must examine how they lead." },
+                { speaker: "Narrator", text: "It is no longer a secret that a clear team structure can exist without rigid constraints, but creating one requires genuine mental exertion." },
+                { speaker: "Narrator", text: "Leaders should lead by example, using deliberate gesture and clear communication to guide their teams toward an exciting future." }
+            ],
+            recap2: [
+                { speaker: "Narrator", text: "For any exhibitor showcasing a new idea, highlighting each key feature of their project becomes an immersive adventure." },
+                { speaker: "Narrator", text: "They must not exaggerate the results, but rather showcase the authentic nature of their work to build real trust with the audience." }
+            ]
+        };
+
+        // ==========================================
+        // APP STATE
+        // ==========================================
+        let currentLessonFilter = 'all';
+        let currentFlashcardIndex = 0;
+        let filteredFlashcards = [...FLASHCARDS];
+        let globalAudioSpeed = 1.0;
+        let userXP = 0;
+
+        // Phonetic Sort Game State
+        let selectedPhoneticWord = null;
+        let unclassifiedWords = [];
+
+// ==========================================
+        // AUDIO / SPEECH SYNTHESIS (MEJORADO)
+        // ==========================================
+        
+        let preferredVoice = null;
+
+        // Función para seleccionar la mejor voz en inglés estadounidense disponible en el dispositivo
+        function loadBestUSVoice() {
+            if (!('speechSynthesis' in window)) return;
+            
+            const voices = window.speechSynthesis.getVoices();
+            
+            // 1. Buscamos voces en-US que sean marcadas como "Natural", "Google", "Enhanced" o "Premium"
+            preferredVoice = voices.find(voice => 
+                voice.lang.includes('en-US') && 
+                (voice.name.includes('Natural') || voice.name.includes('Google') || voice.name.includes('Enhanced') || voice.name.includes('Premium'))
+            );
+
+            // 2. Si no encuentra voces premium, busca cualquier voz en-US
+            if (!preferredVoice) {
+                preferredVoice = voices.find(voice => voice.lang === 'en-US' || voice.lang.startsWith('en_US'));
+            }
+
+            // 3. Respaldo general en inglés
+            if (!preferredVoice) {
+                preferredVoice = voices.find(voice => voice.lang.startsWith('en'));
+            }
+        }
+
+        // Cargar voces inmediatamente y cuando el navegador actualice la lista
+        if ('speechSynthesis' in window) {
+            loadBestUSVoice();
+            window.speechSynthesis.onvoiceschanged = loadBestUSVoice;
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Detener audios anteriores
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // Asignar la mejor voz encontrada
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+                
+                utterance.lang = 'en-US';
+                
+                // Ajustes para sonar más natural
+                utterance.rate = globalAudioSpeed * 0.95; // Ligera reducción de velocidad para mayor claridad
+                utterance.pitch = 1.0; // Tono natural
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Text-to-speech is not supported in this browser.");
+            }
+        }
+
+        // ==========================================
+        // NAVIGATION & MODES
+        // ==========================================
+        function switchMode(mode) {
+            const sections = ['flashcards', 'household', 'phonetics', 'quiz', 'shadowing'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+                const tab = document.getElementById(`tab-${s}`);
+                if (tab) {
+                    tab.className = "nav-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-slate-800 text-slate-300 hover:bg-slate-700";
+                }
+            });
+
+            document.getElementById(`section-${mode}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${mode}`);
+            if (activeTab) {
+                activeTab.className = "nav-tab active-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition bg-indigo-600 text-white shadow-md shadow-indigo-600/20";
+            }
+
+            if (mode === 'household') initHouseholdGame();
+            if (mode === 'phonetics') initPhoneticsGame();
+            if (mode === 'quiz') initQuizGame();
+            if (mode === 'shadowing') loadShadowingContent();
+        }
+
+        function applyLessonFilter() {
+            currentLessonFilter = document.getElementById('lesson-filter').value;
+            
+            if (currentLessonFilter === 'all') {
+                filteredFlashcards = [...FLASHCARDS];
+            } else {
+                filteredFlashcards = FLASHCARDS.filter(f => f.lesson === parseInt(currentLessonFilter));
+            }
+
+            currentFlashcardIndex = 0;
+            updateFlashcardUI();
+            initPhoneticsGame();
+            initQuizGame();
+        }
+
+        // ==========================================
+        // FLASHCARD LOGIC
+        // ==========================================
+        function toggleCardFlip() {
+            document.getElementById('flashcard-element').classList.toggle('flipped');
+        }
+
+        function updateFlashcardUI() {
+            if (filteredFlashcards.length === 0) return;
+            const card = filteredFlashcards[currentFlashcardIndex];
+            
+            document.getElementById('flashcard-element').classList.remove('flipped');
+            
+            document.getElementById('fc-category').innerText = card.category;
+            document.getElementById('fc-lesson').innerText = `Lesson ${card.lesson}`;
+            document.getElementById('fc-word').innerText = card.word;
+            document.getElementById('fc-phonetic').innerText = card.phonetic;
+            document.getElementById('fc-tip').innerText = `Tip: ${card.tip}`;
+            document.getElementById('fc-sentence').innerText = `"${card.sentence}"`;
+
+            document.getElementById('fc-counter').innerText = `${currentFlashcardIndex + 1} / ${filteredFlashcards.length}`;
+            const pct = ((currentFlashcardIndex + 1) / filteredFlashcards.length) * 100;
+            document.getElementById('fc-progress-bar').style.width = `${pct}%`;
+        }
+
+        function nextFlashcard() {
+            if (currentFlashcardIndex < filteredFlashcards.length - 1) {
+                currentFlashcardIndex++;
+            } else {
+                currentFlashcardIndex = 0;
+            }
+            updateFlashcardUI();
+        }
+
+        function prevFlashcard() {
+            if (currentFlashcardIndex > 0) {
+                currentFlashcardIndex--;
+            } else {
+                currentFlashcardIndex = filteredFlashcards.length - 1;
+            }
+            updateFlashcardUI();
+        }
+
+        function speakCurrentWord() {
+            const card = filteredFlashcards[currentFlashcardIndex];
+            speakText(card.word);
+        }
+
+        function speakCurrentSentence() {
+            const card = filteredFlashcards[currentFlashcardIndex];
+            speakText(card.sentence);
+        }
+
+        // ==========================================
+        // HOUSEHOLD VOCABULARY MATCHING
+        // ==========================================
+        function initHouseholdGame() {
+            const grid = document.getElementById('household-grid');
+            grid.innerHTML = '';
+
+            HOUSEHOLD_VOCAB.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between hover:border-amber-500/50 transition shadow-lg";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-950/60 border border-amber-800/60 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                                <i class="fa-solid ${item.icon}"></i> ${item.object}
+                            </span>
+                            <button onclick="speakText('${item.fullSentence}')" class="text-slate-400 hover:text-amber-400 p-1.5 transition">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        
+                        <p class="text-slate-300 font-medium text-sm mb-3">${item.hint}</p>
+
+                        <!-- Dropdown choice -->
+                        <select id="select-house-${item.id}" onchange="checkHouseholdMatch(${item.id}, '${item.defect}')" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl p-2.5 focus:outline-none focus:border-amber-500">
+                            <option value="">-- Choose matching defect --</option>
+                            <option value="is curling at the edges">is curling at the edges</option>
+                            <option value="is tilted">is tilted</option>
+                            <option value="is stained">is stained</option>
+                            <option value="is clogged">is clogged</option>
+                            <option value="is fogged">is fogged</option>
+                            <option value="is cracked">is cracked</option>
+                            <option value="is chipped">is chipped</option>
+                            <option value="is scratched">is scratched</option>
+                        </select>
+                    </div>
+
+                    <div id="status-house-${item.id}" class="mt-3 text-xs font-semibold text-slate-500 min-h-[20px]">
+                        Select correct state
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function checkHouseholdMatch(id, correctDefect) {
+            const select = document.getElementById(`select-house-${id}`);
+            const status = document.getElementById(`status-house-${id}`);
+            const selectedValue = select.value;
+
+            if (selectedValue === correctDefect) {
+                status.className = "mt-3 text-xs font-bold text-emerald-400 flex items-center gap-1";
+                status.innerHTML = `<i class="fa-solid fa-circle-check"></i> Correct!`;
+                select.className = "w-full bg-emerald-950/40 border border-emerald-500 text-emerald-200 text-xs rounded-xl p-2.5";
+                addXP(10);
+            } else if (selectedValue !== "") {
+                status.className = "mt-3 text-xs font-bold text-rose-400 flex items-center gap-1";
+                status.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Try again`;
+                select.className = "w-full bg-rose-950/40 border border-rose-500 text-rose-200 text-xs rounded-xl p-2.5";
+            }
+        }
+
+        function resetHouseholdGame() {
+            initHouseholdGame();
+        }
+
+        // ==========================================
+        // PHONETIC PATTERN CLASSIFIER LOGIC
+        // ==========================================
+        function initPhoneticsGame() {
+            let sourceWords = FLASHCARDS;
+            if (currentLessonFilter !== 'all') {
+                sourceWords = FLASHCARDS.filter(f => f.lesson === parseInt(currentLessonFilter));
+            }
+
+            // Shuffle array
+            unclassifiedWords = [...sourceWords].sort(() => Math.random() - 0.5);
+            selectedPhoneticWord = null;
+
+            // Clear category dropzones
+            document.getElementById('cat-ture-list').innerHTML = '';
+            document.getElementById('cat-igz-list').innerHTML = '';
+            document.getElementById('cat-zhun-list').innerHTML = '';
+            document.getElementById('cat-syllable-list').innerHTML = '';
+
+            renderPhoneticPool();
+        }
+
+        function renderPhoneticPool() {
+            const pool = document.getElementById('phonetic-word-pool');
+            pool.innerHTML = '';
+            document.getElementById('phonetic-remaining').innerText = `${unclassifiedWords.length} left`;
+
+            unclassifiedWords.forEach(item => {
+                const badge = document.createElement('button');
+                const isSelected = selectedPhoneticWord && selectedPhoneticWord.id === item.id;
+                
+                badge.className = isSelected 
+                    ? "bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs border border-indigo-400 shadow-md transition scale-105"
+                    : "bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-3 py-1.5 rounded-xl text-xs border border-slate-700 transition";
+                
+                badge.innerHTML = `<i class="fa-solid fa-volume-low text-indigo-400 mr-1" onclick="event.stopPropagation(); speakText('${item.word}')"></i> ${item.word}`;
+                badge.onclick = () => selectPhoneticWord(item);
+                pool.appendChild(badge);
+            });
+        }
+
+        function selectPhoneticWord(item) {
+            selectedPhoneticWord = item;
+            renderPhoneticPool();
+        }
+
+        function dropPhoneticWord(targetCategory) {
+            if (!selectedPhoneticWord) {
+                alert("First click a word from the pool to select it!");
+                return;
+            }
+
+            if (selectedPhoneticWord.wordType === targetCategory) {
+                // Correct match
+                addXP(15);
+                const listMap = {
+                    '-ture': 'cat-ture-list',
+                    'igz-': 'cat-igz-list',
+                    '/ʒən/': 'cat-zhun-list',
+                    'syllable-drop': 'cat-syllable-list'
+                };
+
+                const targetList = document.getElementById(listMap[targetCategory]);
+                const badge = document.createElement('span');
+                badge.className = "bg-emerald-950/80 border border-emerald-500/60 text-emerald-300 font-bold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1";
+                badge.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> ${selectedPhoneticWord.word}`;
+                targetList.appendChild(badge);
+
+                // Remove from unclassified
+                unclassifiedWords = unclassifiedWords.filter(w => w.id !== selectedPhoneticWord.id);
+                selectedPhoneticWord = null;
+                renderPhoneticPool();
+            } else {
+                alert(`Oops! "${selectedPhoneticWord.word}" does not belong to this sound pattern. Try another!`);
+            }
+        }
+
+        // ==========================================
+        // GAP-FILL QUIZ LOGIC
+        // ==========================================
+        function initQuizGame() {
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = '';
+
+            let questions = FLASHCARDS;
+            if (currentLessonFilter !== 'all') {
+                questions = FLASHCARDS.filter(f => f.lesson === parseInt(currentLessonFilter));
+            }
+
+            // Pick 5 random questions
+            const selectedQ = [...questions].sort(() => Math.random() - 0.5).slice(0, 5);
+
+            document.getElementById('quiz-score').innerText = `0 / ${selectedQ.length}`;
+
+            selectedQ.forEach((q, index) => {
+                const blankSentence = q.sentence.replace(new RegExp(q.word, 'gi'), '_______');
+                
+                // Options: target word + 3 distractors
+                const distractors = FLASHCARDS.filter(f => f.word !== q.word).sort(() => Math.random() - 0.5).slice(0, 3);
+                const options = [q, ...distractors].sort(() => Math.random() - 0.5);
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 space-y-4 shadow-lg";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-xs text-indigo-400 font-semibold">
+                        <span>Question ${index + 1} of ${selectedQ.length}</span>
+                        <span>Lesson ${q.lesson}</span>
+                    </div>
+
+                    <p class="text-lg font-medium text-slate-100 leading-relaxed">
+                        "${blankSentence}"
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-3" id="opts-container-${index}">
+                        ${options.map(opt => `
+                            <button onclick="checkQuizAnswer(${index}, '${opt.word}', '${q.word}')" class="quiz-opt-${index} bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm py-2.5 px-4 rounded-xl font-medium transition text-left">
+                                ${opt.word}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="quiz-feedback-${index}" class="text-xs font-semibold hidden"></div>
+                `;
+                quizContainer.appendChild(card);
+            });
+        }
+
+        function checkQuizAnswer(qIndex, selectedWord, correctWord) {
+            const buttons = document.querySelectorAll(`.quiz-opt-${qIndex}`);
+            const feedback = document.getElementById(`quiz-feedback-${qIndex}`);
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.innerText.trim() === correctWord) {
+                    btn.className = "bg-emerald-950 border border-emerald-500 text-emerald-300 font-bold text-sm py-2.5 px-4 rounded-xl text-left";
+                } else {
+                    btn.className = "bg-slate-900 border border-slate-800 text-slate-500 text-sm py-2.5 px-4 rounded-xl text-left opacity-50";
+                }
+            });
+
+            feedback.classList.remove('hidden');
+            if (selectedWord === correctWord) {
+                feedback.className = "text-xs font-bold text-emerald-400 flex items-center gap-1.5";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> Excellent! That is the correct word.`;
+                addXP(20);
+            } else {
+                feedback.className = "text-xs font-bold text-rose-400 flex items-center gap-1.5";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Correct answer: <strong>${correctWord}</strong>`;
+            }
+        }
+
+        // ==========================================
+        // SHADOWING STUDIO LOGIC
+        // ==========================================
+        function loadShadowingContent() {
+            const key = document.getElementById('shadow-select').value;
+            const items = SHADOWING_DATA[key];
+            const container = document.getElementById('shadow-display');
+            container.innerHTML = '';
+
+            items.forEach((item, i) => {
+                const line = document.createElement('div');
+                line.className = "bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex items-start gap-4 hover:border-indigo-500/40 transition";
+                
+                const isAlex = item.speaker === "Alex";
+                const isSam = item.speaker === "Sam";
+
+                const badgeColor = isAlex ? "bg-indigo-900 text-indigo-300 border-indigo-700" :
+                                 isSam ? "bg-purple-900 text-purple-300 border-purple-700" :
+                                 "bg-slate-800 text-slate-300 border-slate-700";
+
+                line.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <span class="text-xs font-bold px-3 py-1 rounded-full border ${badgeColor}">
+                            ${item.speaker}
+                        </span>
+                    </div>
+
+                    <div class="flex-1">
+                        <p id="shadow-line-${i}" class="text-base font-medium text-slate-200 leading-relaxed">
+                            ${highlightTargetKeywords(item.text)}
+                        </p>
+                    </div>
+
+                    <button onclick="speakText('${item.text.replace(/'/g, "\\'")}')" class="text-indigo-400 hover:text-indigo-300 bg-indigo-950/60 p-2 rounded-lg border border-indigo-800/50 transition">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                `;
+                container.appendChild(line);
+            });
+        }
+
+        function highlightTargetKeywords(text) {
+            // Words from course slides to visually highlight
+            const targetWords = [
+                "evening", "examine", "version", "executive", "comfortable", "structure",
+                "vision", "feature", "interesting", "different", "decision", "future",
+                "culture", "nature", "exhibitor", "adventure", "exaggerate"
+            ];
+
+            let highlighted = text;
+            targetWords.forEach(word => {
+                const regex = new RegExp(`\\b(${word})\\b`, 'gi');
+                highlighted = highlighted.replace(regex, `<span class="text-amber-300 font-bold bg-amber-950/40 px-1.5 py-0.5 rounded border border-amber-800/40">$1</span>`);
+            });
+            return highlighted;
+        }
+
+        function playFullShadowingText() {
+            const key = document.getElementById('shadow-select').value;
+            const items = SHADOWING_DATA[key];
+            const fullText = items.map(item => `${item.speaker} says: ${item.text}`).join(' ');
+            speakText(fullText);
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateFlashcardUI();
+        });
+    </script>
+</body>
+</html>
